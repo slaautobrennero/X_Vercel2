@@ -69,7 +69,7 @@ Valori da compilare in `docker/.env`:
 | Variabile | Obbligatoria | Note |
 |---|---|---|
 | `MONGO_ROOT_PASSWORD` | Sì | `openssl rand -base64 24`. Impostata al primo avvio: non cambiarla dopo |
-| `JWT_SECRET` | Sì | `openssl rand -hex 32`. Se la cambi: tutti vengono disconnessi e le password SMTP salvate vanno reinserite |
+| `JWT_SECRET` | Sì | `openssl rand -hex 32`. **Non cambiarla mai**: serve a leggere gli IBAN cifrati e le password SMTP; se cambia gli IBAN vanno reinseriti. Conservane una copia fuori dal Pi |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Sì | SuperAdmin creato solo al primo avvio. Cambia la password al primo accesso |
 | `FRONTEND_URL` | Sì | Indirizzo pubblico, es. `https://www.portale-sla.it` (usato nei link delle email) |
 | `REACT_APP_BACKEND_URL` | Sì | Stesso indirizzo pubblico |

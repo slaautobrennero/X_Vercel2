@@ -13,6 +13,7 @@ from bson import ObjectId
 
 from .config import JWT_SECRET, JWT_ALGORITHM
 from .db import db
+from .iban import leggi_iban
 
 
 def hash_password(password: str) -> str:
@@ -102,6 +103,7 @@ async def get_current_user(request: Request) -> dict:
         user["id"] = str(user["_id"])
         user.pop("_id", None)
         user.pop("password_hash", None)
+        user["iban"] = leggi_iban(user.get("iban"))
 
         # Multi-ruolo
         if not user.get("ruoli"):

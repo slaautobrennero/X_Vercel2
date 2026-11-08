@@ -77,3 +77,12 @@ async def _notify_all_in_sede(sede_id: Optional[str], notifica_data: dict, exclu
     if notifiche_to_insert:
         await db.notifiche.insert_many(notifiche_to_insert)
         invia_push([n["user_id"] for n in notifiche_to_insert], notifica_data)
+
+
+async def _notify_users(user_ids: list, notifica_data: dict):
+    """Notifica (portale + push) a un elenco preciso di utenti."""
+    if not user_ids:
+        return
+    ora = datetime.now(timezone.utc).isoformat()
+    await db.notifiche.insert_many([{**notifica_data, "user_id": uid, "letto": False, "created_at": ora} for uid in user_ids])
+    invia_push(user_ids, notifica_data)

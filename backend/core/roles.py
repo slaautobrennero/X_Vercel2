@@ -16,22 +16,14 @@ _SEDE_NAZIONALE_CACHE: dict = {"id": None, "loaded": False}
 
 
 async def get_sede_nazionale_id() -> Optional[str]:
-    """
-    Ritorna l'ID della sede marcata come nazionale (`is_nazionale=True`).
-    Usa cache in-memory: prima chiamata legge dal DB, successive dalla cache.
-    None se non c'è nessuna sede nazionale configurata.
-    """
-    if _SEDE_NAZIONALE_CACHE["loaded"]:
-        return _SEDE_NAZIONALE_CACHE["id"]
+    """ID della sede marcata come nazionale (`is_nazionale=True`), None se non c'è.
+    Letta sempre dal DB: query minima e mai disallineata se la sede cambia o viene eliminata."""
     sede = await db.sedi.find_one({"is_nazionale": True}, {"_id": 1})
-    _SEDE_NAZIONALE_CACHE["id"] = str(sede["_id"]) if sede else None
-    _SEDE_NAZIONALE_CACHE["loaded"] = True
-    return _SEDE_NAZIONALE_CACHE["id"]
+    return str(sede["_id"]) if sede else None
 
 
 def invalidate_sede_nazionale_cache() -> None:
-    """Da chiamare dopo aver marcato/smarcato una sede come nazionale."""
-    _SEDE_NAZIONALE_CACHE["id"] = None
+    """Mantenuta per compatibilità: non c'è più cache da invalidare."""
     _SEDE_NAZIONALE_CACHE["loaded"] = False
 
 

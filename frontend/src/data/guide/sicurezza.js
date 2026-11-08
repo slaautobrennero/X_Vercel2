@@ -147,7 +147,7 @@ const guidaSicurezza = {
       intro: 'Per trasparenza, ecco cosa non è ancora presente o dipende dalla configurazione.',
       passi: [
         { t: 'Avvisi via email', d: 'Nessun avviso automatico via email per accessi sospetti o blocchi dell\'account.' },
-        { t: 'Cifratura dei singoli campi', d: 'IBAN e indirizzi sono protetti dal database e dai backup cifrati, ma non cifrati campo per campo. Prevista prima del trasferimento su server online.' },
+        { t: 'IBAN cifrato', d: 'L\'IBAN è salvato cifrato nel database: anche chi leggesse direttamente il database o una sua copia vedrebbe solo caratteri incomprensibili. Nel registro attività compaiono solo le ultime 4 cifre.' },
         { t: 'Verifica anti-robot', d: 'Senza le chiavi hCaptcha nel file .env la verifica resta disattivata: in quel caso la Dashboard del SuperAdmin mostra un avviso.' },
       ],
     },

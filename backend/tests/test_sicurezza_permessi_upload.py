@@ -107,11 +107,12 @@ class TestUpdateUser:
         uid = env['u']['delA'][1]
         r = s.put(f"{API}/users/{uid}", json={"iban": "IT11NEWIBAN0000000000000001"})
         assert r.status_code == 200, r.text
-        assert db.users.find_one({"_id": ObjectId(uid)})["iban"] == "IT11NEWIBAN0000000000000001"
+        from core.iban import leggi_iban
+        assert leggi_iban(db.users.find_one({"_id": ObjectId(uid)})["iban"]) == "IT11NEWIBAN0000000000000001"
         a = db.audit_log.find_one({"action": "user.update_profile", "target_id": uid}, sort=[("created_at", -1)])
         assert a is not None
-        assert "IT60X0542811101000000123456" in a["old_value"]
-        assert "IT11NEWIBAN0000000000000001" in a["new_value"]
+        assert a["old_value"] == "IBAN ****3456"
+        assert a["new_value"] == "IBAN ****0001"  # mai in chiaro nel registro
 
     def test_self_update_200(self, env):
         s = _s(env, "delB")

@@ -6,9 +6,9 @@ from fastapi import APIRouter
 
 router = APIRouter()
 
-APP_VERSION = "0.14.6-beta"
+APP_VERSION = "0.14.7-beta"
 APP_BUILD_DATE = "2026-06-20"
-APP_RELEASE_NAME = "Impostazioni per concessionaria"
+APP_RELEASE_NAME = "IBAN cifrato ed email dei comunicati"
 
 
 @router.get("/health")

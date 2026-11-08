@@ -13,6 +13,7 @@ import jwt
 from pydantic import BaseModel, EmailStr
 
 from core.audit import _log_audit
+from core.iban import cifra_iban
 from core.auth import (
     create_access_token, create_refresh_token, get_current_user,
     hash_password, validate_password_strength, verify_password,
@@ -87,7 +88,7 @@ async def register(user_data: UserCreate, request: Request, response: Response):
         "indirizzo": user_data.indirizzo if ruolo != "iscritto" else None,
         "citta": user_data.citta if ruolo != "iscritto" else None,
         "cap": user_data.cap if ruolo != "iscritto" else None,
-        "iban": user_data.iban if ruolo != "iscritto" else None,
+        "iban": cifra_iban(user_data.iban) if ruolo != "iscritto" else None,
         "ruoli": [ruolo],
         "sede_id": user_data.sede_id,
         "disabled": False,

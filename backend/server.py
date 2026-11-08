@@ -44,6 +44,7 @@ from starlette.responses import JSONResponse
 
 # === Core moduli ===
 from core.auth import hash_password
+from core.iban import migra_iban_in_chiaro
 from core.config import FRONTEND_ORIGIN_REGEX, logger
 from core.db import client, db
 from core.rate_limit import limiter
@@ -151,6 +152,10 @@ async def startup():
             migrated += 1
     if migrated:
         logger.info(f"Migrazione multi-ruolo: {migrated} utenti aggiornati con campo 'ruoli'.")
+
+    cifrati = await migra_iban_in_chiaro(db)
+    if cifrati:
+        logger.info(f"Cifratura IBAN: {cifrati} IBAN in chiaro cifrati.")
 
     # SuperAdmin creato SOLO al primo avvio: la password non viene più sovrascritta ai riavvii
     admin_email = os.environ["ADMIN_EMAIL"]

@@ -13,7 +13,8 @@ from fastapi.responses import FileResponse
 from core.auth import get_current_user
 from core.db import db
 from core.storage import delete_upload, get_local_path, require_ext, save_upload
-from core.notifications import _notify_all_in_sede
+from core import email as mail
+from core.notifications import _notify_users
 from core.roles import (
     get_sede_nazionale_id,
     is_sede_nazionale_member,
@@ -23,6 +24,20 @@ from core.roles import (
 
 router = APIRouter()
 
+# Pubblico dei comunicati del Nazionale: ruoli che li ricevono (None = tutti)
+RUOLI_DESTINATARI = {"nazionale": None, "segretari": ["segretario"], "rsa": ["segretario", "delegato"], "tutti": None}
+ETICHETTE_DESTINATARI = {"nazionale": "Solo Nazionale", "segretari": "Solo Segretari", "rsa": "RSA (Segretari e Delegati)", "tutti": "Tutti gli iscritti"}
+
+
+def filtro_destinatari_comunicato(sede_id: Optional[str], ruoli: Optional[list], autore_id: str) -> dict:
+    """Utenti attivi che ricevono il comunicato: ogni persona una sola volta, anche con più ruoli."""
+    query = {"_id": {"$ne": ObjectId(autore_id)}, "disabled": {"$ne": True}, "stato_approvazione": {"$ne": "in_attesa"}}
+    if sede_id:
+        query["sede_id"] = sede_id
+    if ruoli:
+        query["$or"] = [{"ruoli": {"$in": ruoli}}, {"ruolo": {"$in": ruoli}}]
+    return query
+
 
 @router.get("/annunci")
 async def get_annunci(request: Request):
@@ -30,10 +45,15 @@ async def get_annunci(request: Request):
 
     query = {}
     if not user_has_any_role(user, ["superadmin", "superuser"]):
+        miei_ruoli = user.get("ruoli") or [user.get("ruolo")]
         query["$or"] = [
             {"sede_id": user.get("sede_id")},
-            {"sede_id": None},
+            {"sede_id": None, "ruoli_destinatari": None},
+            {"sede_id": None, "ruoli_destinatari": {"$in": miei_ruoli}},
+            {"autore_id": user["id"]},
         ]
+        if await is_sede_nazionale_member(user, roles=["admin", "segretario", "segreteria"]):
+            query["$or"].append({"sede_id": None})
 
     annunci = []
     async for annuncio in db.annunci.find(query).sort("created_at", -1).limit(50):
@@ -51,6 +71,7 @@ async def create_annuncio(
     contenuto: str = Form(...),
     link_documento: Optional[str] = Form(None),
     solo_nazionale: Optional[bool] = Form(False),
+    destinatari: Optional[str] = Form(None),
     file: Optional[UploadFile] = File(None),
 ):
     user = await get_current_user(request)
@@ -85,19 +106,20 @@ async def create_annuncio(
     is_naz = await is_sede_nazionale_member(user, roles=["admin", "segretario", "segreteria"])
     sede_nazionale_id = await get_sede_nazionale_id()
 
-    if user_has_role(user, "superadmin"):
-        target_sede_id = None  # broadcast globale
-        broadcast_nazionale = True
-    elif is_naz:
-        if solo_nazionale:
-            target_sede_id = sede_nazionale_id  # solo membri Nazionale
-            broadcast_nazionale = False
-        else:
-            target_sede_id = None  # broadcast a tutte le sedi
-            broadcast_nazionale = True
+    da_nazionale = user_has_role(user, "superadmin") or is_naz
+    if da_nazionale:
+        destinatari = destinatari or ("nazionale" if solo_nazionale else "tutti")
+        if destinatari not in RUOLI_DESTINATARI:
+            raise HTTPException(status_code=400, detail="Destinatari non validi")
+        if destinatari == "nazionale" and not sede_nazionale_id:
+            raise HTTPException(status_code=400, detail="Nessuna Sede Nazionale configurata")
+        target_sede_id = sede_nazionale_id if destinatari == "nazionale" else None
+        broadcast_nazionale = destinatari != "nazionale"
     else:
+        destinatari = "sede"
         target_sede_id = user.get("sede_id")  # sede locale
         broadcast_nazionale = False
+    ruoli_destinatari = RUOLI_DESTINATARI.get(destinatari)
 
     annuncio_doc = {
         "titolo": titolo,
@@ -107,6 +129,9 @@ async def create_annuncio(
         "allegato_path": allegato_path,
         "sede_id": target_sede_id,
         "broadcast_nazionale": broadcast_nazionale,
+        "destinatari": destinatari,
+        "destinatari_label": ETICHETTE_DESTINATARI.get(destinatari),
+        "ruoli_destinatari": ruoli_destinatari,
         "autore_id": user["id"],
         "autore_nome": f"{user['nome']} {user['cognome']}",
         "autore_sede_id": user.get("sede_id"),
@@ -117,16 +142,26 @@ async def create_annuncio(
     annuncio_doc["id"] = str(result.inserted_id)
     annuncio_doc.pop("_id", None)
 
-    await _notify_all_in_sede(
-        sede_id=annuncio_doc["sede_id"],
-        notifica_data={
+    utenti = [u async for u in db.users.find(
+        filtro_destinatari_comunicato(target_sede_id, ruoli_destinatari, user["id"]),
+        {"email": 1, "nome": 1, "sede_id": 1},
+    )]
+    await _notify_users(
+        [str(u["_id"]) for u in utenti],
+        {
             "sede_id": annuncio_doc["sede_id"],
             "tipo": "annuncio",
             "titolo": "Nuovo comunicato in bacheca",
             "messaggio": f"{annuncio_doc['autore_nome']}: {titolo}",
             "annuncio_id": annuncio_doc["id"],
         },
-        exclude_user_id=user["id"],
+    )
+    # Email sempre: dalla casella della concessionaria, o da quella del Nazionale per i suoi comunicati
+    mittente = await db.sedi.find_one({"is_nazionale": True}) if da_nazionale else None
+    mail.invia_email_a_molti(
+        utenti,
+        lambda u: mail.tpl_comunicato(u, titolo, contenuto, annuncio_doc["autore_nome"]),
+        sede=mittente,
     )
 
     return annuncio_doc

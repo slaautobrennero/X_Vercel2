@@ -210,6 +210,13 @@ def tpl_nuovo_documento(u: dict, nome_doc: str, cartella: str):
             _layout("Nuovo documento disponibile", [f"Ciao {_nome(u)},", f"nella cartella <b>{escape(cartella)}</b> è stato caricato il documento <b>{escape(nome_doc)}</b>.", "Puoi disattivare queste email dal tuo Profilo."], ("Apri i documenti", _link("/documenti"))))
 
 
+def tpl_comunicato(u: dict, titolo: str, contenuto: str, autore: str):
+    testo = escape(contenuto[:3000]).replace("\n", "<br>")
+    return (f"Comunicato: {titolo}"[:150],
+            _layout(titolo, [f"Ciao {_nome(u)},", f"nuovo comunicato da <b>{escape(autore)}</b>:", testo],
+                    ("Apri la bacheca", _link("/bacheca"))))
+
+
 def tpl_prova():
     return ("Email di prova dal Portale", _layout("Email di prova", ["Se leggi questo messaggio, le email della tua concessionaria sono configurate correttamente."]))
 
@@ -270,9 +277,9 @@ async def invia_con_config(cfg: dict, to: str, tpl: tuple, reply_to: Optional[st
             raise RuntimeError("il servizio email ha rifiutato l'invio (crediti, limite giornaliero o chiave mancante)")
 
 
-async def _invia(user: dict, tpl: tuple) -> None:
+async def _invia(user: dict, tpl: tuple, sede: Optional[dict] = None) -> None:
     try:
-        sede = await sede_per_utente(user) or {}
+        sede = sede or await sede_per_utente(user) or {}
         cfg = sede.get("email_config") or {}
         if cfg.get("modalita", "nessuna") == "nessuna":
             return
@@ -290,14 +297,14 @@ def invia_email(user: dict, tpl: tuple) -> None:
         task.add_done_callback(_TASKS.discard)
 
 
-async def _invia_a_molti(utenti: list, tpl_fn) -> None:
+async def _invia_a_molti(utenti: list, tpl_fn, sede: Optional[dict]) -> None:
     for u in utenti:
-        await _invia(u, tpl_fn(u))
+        await _invia(u, tpl_fn(u), sede)
 
 
-def invia_email_a_molti(utenti: list, tpl_fn) -> None:
-    """Invio in background, uno alla volta, ognuno con la configurazione della propria sede."""
+def invia_email_a_molti(utenti: list, tpl_fn, sede: Optional[dict] = None) -> None:
+    """Invio in background, uno alla volta. Senza `sede` ognuno usa la configurazione della propria sede."""
     if utenti:
-        task = asyncio.create_task(_invia_a_molti(utenti, tpl_fn))
+        task = asyncio.create_task(_invia_a_molti(utenti, tpl_fn, sede))
         _TASKS.add(task)
         task.add_done_callback(_TASKS.discard)

@@ -8,6 +8,7 @@ from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Request, Response
 
 from core.audit import _log_audit
+from core.iban import cifra_iban, leggi_iban, maschera_iban
 from core.auth import (
     generate_temporary_password, get_current_user, hash_password,
 )
@@ -215,6 +216,7 @@ async def get_users(request: Request):
     async for u in db.users.find(query, {"password_hash": 0}):
         u["id"] = str(u["_id"])
         u.pop("_id")
+        u["iban"] = leggi_iban(u.get("iban"))
         # Multi-ruolo: garantisci campo `ruoli` sempre presente
         if not u.get("ruoli"):
             u["ruoli"] = [u["ruolo"]] if u.get("ruolo") else []
@@ -258,14 +260,16 @@ async def update_user(user_id: str, user_data: UserUpdate, request: Request):
     if not update_data:
         raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
 
+    if "iban" in update_data:
+        update_data["iban"] = cifra_iban(update_data["iban"])
     await db.users.update_one({"_id": ObjectId(user_id)}, {"$set": update_data})
 
     if user_id != current_user["id"] or "iban" in update_data:
         await _log_audit(
             actor=current_user, action="user.update_profile", target_type="user", target_id=user_id,
             target_label=_label(target), sede_id=target.get("sede_id"),
-            old_value=f"IBAN {target.get('iban') or '-'}" if "iban" in update_data else None,
-            new_value=f"IBAN {update_data['iban']}" if "iban" in update_data else None,
+            old_value=f"IBAN {maschera_iban(leggi_iban(target.get('iban')))}" if "iban" in update_data else None,
+            new_value=f"IBAN {maschera_iban(leggi_iban(update_data['iban']))}" if "iban" in update_data else None,
             note="Campi: " + ", ".join(sorted(update_data)),
         )
 

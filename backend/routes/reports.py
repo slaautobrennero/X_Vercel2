@@ -10,6 +10,7 @@ from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
+from core.iban import leggi_iban
 from core.auth import get_current_user
 from core.db import db
 from core.roles import is_sede_nazionale_member, user_has_any_role
@@ -63,7 +64,7 @@ async def get_report_rimborsi_annuali(request: Request, anno: int, sede_id: str 
         if user_doc:
             result["user_nome"] = f"{user_doc['nome']} {user_doc['cognome']}"
             result["user_email"] = user_doc["email"]
-            result["user_iban"] = user_doc.get("iban", "")
+            result["user_iban"] = leggi_iban(user_doc.get("iban")) or ""
             # v0.14.0: espone la sede per report cross-sede
             if user_doc.get("sede_id"):
                 sede = await db.sedi.find_one({"_id": ObjectId(user_doc["sede_id"])})
@@ -113,7 +114,7 @@ async def export_rimborsi(request: Request, anno: int, formato: str = "csv", sed
             "Data": rimborso["data"],
             "Utente": f"{rimborso_user['nome']} {rimborso_user['cognome']}" if rimborso_user else "N/A",
             "Email": rimborso_user["email"] if rimborso_user else "",
-            "IBAN": rimborso_user.get("iban", "") if rimborso_user else "",
+            "IBAN": (leggi_iban(rimborso_user.get("iban")) or "") if rimborso_user else "",
             "Motivo": motivo["nome"] if motivo else "N/A",
             "Partenza": rimborso["indirizzo_partenza"],
             "Arrivo": rimborso["indirizzo_arrivo"],

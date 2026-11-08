@@ -4,6 +4,13 @@ import { formatDateTime, hasAnyRole } from '../lib/utils';
 import axios from 'axios';
 import { Megaphone, Plus, Trash2, Link as LinkIcon, X, Upload, Download, Paperclip, Landmark } from 'lucide-react';
 
+const DESTINATARI = [
+  ['tutti', 'Tutti gli iscritti di tutte le concessionarie'],
+  ['rsa', 'RSA: Segretari e Delegati di tutte le concessionarie'],
+  ['segretari', 'Solo i Segretari di tutte le concessionarie'],
+  ['nazionale', 'Solo gli iscritti del Nazionale'],
+];
+
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function BachecaPage() {
@@ -11,7 +18,7 @@ export default function BachecaPage() {
   const [annunci, setAnnunci] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [formData, setFormData] = useState({ titolo: '', contenuto: '', link_documento: '', solo_nazionale: false });
+  const [formData, setFormData] = useState({ titolo: '', contenuto: '', link_documento: '', destinatari: 'tutti' });
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,7 +41,7 @@ export default function BachecaPage() {
   };
 
   const resetForm = () => {
-    setFormData({ titolo: '', contenuto: '', link_documento: '', solo_nazionale: false });
+    setFormData({ titolo: '', contenuto: '', link_documento: '', destinatari: 'tutti' });
     setFile(null);
   };
 
@@ -48,8 +55,8 @@ export default function BachecaPage() {
       if (formData.link_documento) {
         data.append('link_documento', formData.link_documento);
       }
-      if (isNazionale) {
-        data.append('solo_nazionale', formData.solo_nazionale ? 'true' : 'false');
+      if (isNazionale || hasAnyRole(user, ['superadmin'])) {
+        data.append('destinatari', formData.destinatari);
       }
       if (file) {
         data.append('file', file);
@@ -141,7 +148,7 @@ export default function BachecaPage() {
                     <h2 className="text-lg font-semibold text-gray-900">{annuncio.titolo}</h2>
                     {annuncio.broadcast_nazionale && (
                       <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-medium px-2 py-0.5 rounded" data-testid={`badge-naz-annuncio-${annuncio.id}`}>
-                        <Landmark size={12} /> Nazionale
+                        <Landmark size={12} /> Nazionale{annuncio.ruoli_destinatari ? ` · ${annuncio.destinatari_label}` : ''}
                       </span>
                     )}
                   </div>
@@ -275,29 +282,24 @@ export default function BachecaPage() {
                 />
               </div>
 
-              {isNazionale && (
-                <div className="bg-amber-50 border border-amber-200 rounded-md p-3 flex items-start gap-2">
-                  <Landmark size={16} className="text-amber-700 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <label className="flex items-start gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={formData.solo_nazionale}
-                        onChange={(e) => setFormData(prev => ({ ...prev, solo_nazionale: e.target.checked }))}
-                        className="mt-0.5"
-                        data-testid="annuncio-solo-nazionale-cb"
-                      />
-                      <div className="text-sm">
-                        <div className="font-medium text-amber-900">Pubblica solo per membri del Nazionale</div>
-                        <div className="text-xs text-amber-800">
-                          {formData.solo_nazionale
-                            ? 'Solo gli iscritti alla sede Nazionale vedranno questo annuncio.'
-                            : 'Default: broadcast a TUTTE le sedi/concessionarie (sei membro del Nazionale).'}
-                        </div>
-                      </div>
-                    </label>
-                  </div>
+              {(isNazionale || hasAnyRole(user, ['superadmin'])) && (
+                <div className="bg-amber-50 border border-amber-200 rounded-md p-3 space-y-2" data-testid="annuncio-destinatari-box">
+                  <label className="flex items-center gap-2 text-sm font-medium text-amber-900">
+                    <Landmark size={16} className="text-amber-700" /> Comunicato del Nazionale: a chi arriva?
+                  </label>
+                  <select
+                    value={formData.destinatari}
+                    onChange={(e) => setFormData(prev => ({ ...prev, destinatari: e.target.value }))}
+                    className="w-full border border-amber-300 rounded-md px-3 py-2 text-sm bg-white"
+                    data-testid="annuncio-destinatari-select"
+                  >
+                    {DESTINATARI.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                  <p className="text-xs text-amber-800">Lo vedono in Bacheca e lo ricevono per email (dalla casella del Nazionale) solo i destinatari scelti. Chi ha più ruoli riceve una sola email.</p>
                 </div>
+              )}
+              {!isNazionale && !hasAnyRole(user, ['superadmin']) && (
+                <p className="text-xs text-gray-500" data-testid="annuncio-email-info">Il comunicato arriva per email e notifica a tutti gli iscritti della tua concessionaria.</p>
               )}
               <div className="flex justify-end gap-3 pt-4">
                 <button
