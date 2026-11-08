@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { formatApiErrorDetail } from '../lib/utils';
+import { InstallaAppButton } from '../components/InstallaAppButton';
 import { Eye, EyeOff, LogIn, ShieldCheck } from 'lucide-react';
 
 export default function LoginPage() {
@@ -144,6 +145,10 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <div className="mt-4">
+            <InstallaAppButton variante="login" />
+          </div>
 
           <div className="mt-6 text-center space-y-3">
             <Link to="/password-dimenticata" className="block text-sm text-[#1E4D8C] hover:underline" data-testid="forgot-password-link">

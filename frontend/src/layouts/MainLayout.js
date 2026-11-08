@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { RUOLI, hasAnyRole, hasRole } from '../lib/utils';
 import ContattiSidebar from '../components/ContattiSidebar';
+import { InstallaAppButton } from '../components/InstallaAppButton';
 import { InattivitaLogout } from '../components/InattivitaLogout';
 import { 
   LayoutDashboard, 
@@ -141,6 +142,9 @@ export default function MainLayout() {
 
           {/* Contatti / Link sezione */}
           <ContattiSidebar />
+          <div className="px-4 pb-3">
+            <InstallaAppButton variante="menu" />
+          </div>
 
           {/* User info */}
           <div className="p-4 border-t border-gray-200">

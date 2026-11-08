@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portale SLA - Presentazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#143766;--blu:#1E4D8C;--ambra:#F2B43C;--fondo:#F2F5FA;--testo:#1f2937;--grigio:#5b6575}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1730;overflow:hidden;font-family:'IBM Plex Sans',Arial,sans-serif;color:var(--testo)}
+#palco{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center;background:var(--fondo);overflow:hidden}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:760px 1fr;gap:72px;padding:110px 110px 150px;opacity:0;pointer-events:none;transition:opacity .5s ease}
+.slide.attiva{opacity:1;pointer-events:auto}
+.slide::before{content:"";position:absolute;left:0;top:0;width:14px;height:100%;background:var(--blu)}
+.num{font:600 20px 'IBM Plex Sans';color:var(--blu);letter-spacing:.2em;margin-bottom:26px}
+h1{font:800 78px/1.05 Manrope,Arial,sans-serif;color:var(--navy);letter-spacing:-.02em}
+h2{font:500 32px/1.35 'IBM Plex Sans',Arial;color:var(--grigio);margin-top:24px;max-width:700px}
+ul{list-style:none;margin-top:56px}
+li{font-size:31px;line-height:1.35;padding:16px 0 16px 52px;position:relative;border-top:1px solid #d9e0ea;opacity:0;transform:translateX(-24px);transition:opacity .5s ease,transform .5s ease}
+li::before{content:"";position:absolute;left:0;top:28px;width:22px;height:22px;border-radius:5px;background:var(--ambra)}
+.attiva li{opacity:1;transform:none}
+.attiva li:nth-child(1){transition-delay:.25s}.attiva li:nth-child(2){transition-delay:.45s}.attiva li:nth-child(3){transition-delay:.65s}.attiva li:nth-child(4){transition-delay:.85s}
+.media{position:relative;display:flex;align-items:center;justify-content:center}
+.browser{width:100%;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 90px -30px rgba(20,55,102,.45);border:1px solid #d6dde8;transform:translateY(30px) scale(.97);opacity:0;transition:transform .7s ease .15s,opacity .7s ease .15s}
+.browser .barra{height:44px;background:#e9eef5;display:flex;align-items:center;gap:9px;padding:0 18px}
+.browser .barra i{width:13px;height:13px;border-radius:50%;background:#c3ccd8}
+.browser .barra span{margin-left:18px;background:#fff;border-radius:7px;padding:4px 16px;font-size:17px;color:var(--grigio)}
+.browser img{display:block;width:100%}
+.telefono{height:780px;aspect-ratio:390/844;border-radius:54px;background:#111;padding:14px;box-shadow:0 40px 90px -30px rgba(20,55,102,.5);transform:translateY(30px);opacity:0;transition:transform .7s ease .15s,opacity .7s ease .15s}
+.telefono img{width:100%;height:100%;border-radius:42px;object-fit:cover;object-position:top}
+.attiva .browser,.attiva .telefono{transform:none;opacity:1}
+.doppia .browser{width:82%;position:absolute;left:0;top:40px}
+.doppia .telefono{position:absolute;right:0;bottom:-30px;height:640px}
+.copertina,.chiusura{grid-template-columns:1fr;align-content:center;background:var(--navy);color:#fff;padding-left:170px}
+.copertina::before,.chiusura::before{background:var(--ambra)}
+.copertina h1,.chiusura h1{color:#fff;font-size:120px}
+.copertina h2,.chiusura h2{color:#c9d6ea;font-size:40px;max-width:1100px}
+.logo{width:150px;height:150px;border-radius:28px;background:#fff;padding:16px;margin-bottom:56px}
+.evento{margin-top:70px;display:inline-block;border:2px solid var(--ambra);color:var(--ambra);font:600 26px 'IBM Plex Sans';padding:12px 26px;border-radius:999px;letter-spacing:.06em}
+.chiusura{grid-template-columns:1fr 460px}
+.chiusura ul li{color:#fff;border-color:rgba(255,255,255,.18)}
+.qr{background:#fff;border-radius:28px;padding:28px;text-align:center;align-self:center}
+.qr img{width:100%}.qr b{display:block;font:800 34px Manrope;color:var(--navy);margin-top:10px}
+.icone{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-content:center}
+.icona{background:#fff;border-radius:22px;padding:44px;border:1px solid #d6dde8;opacity:0;transform:scale(.94);transition:opacity .5s ease,transform .5s ease}
+.attiva .icona{opacity:1;transform:none}.attiva .icona:nth-child(2){transition-delay:.15s}.attiva .icona:nth-child(3){transition-delay:.3s}.attiva .icona:nth-child(4){transition-delay:.45s}
+.icona svg{width:86px;height:86px;stroke:var(--blu);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icona p{font-size:27px;margin-top:20px;line-height:1.3}
+  .richiamo{margin-top:70px;font:600 34px/1.35 Manrope,Arial;color:var(--navy);background:#fff;border-left:10px solid var(--ambra);padding:30px 34px;border-radius:12px}
+#sotto{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);max-width:1500px;background:rgba(11,23,48,.88);color:#fff;font-size:34px;line-height:1.35;padding:14px 30px;border-radius:12px;text-align:center;display:none}
+#barra{position:absolute;left:0;bottom:0;height:8px;background:var(--ambra);transition:width .4s ease}
+#piede{position:absolute;right:46px;bottom:26px;font-size:19px;color:var(--grigio)}
+#avvio{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(11,23,48,.82);z-index:10}
+#avvio button{font:700 34px Manrope;background:var(--ambra);color:var(--navy);border:0;border-radius:999px;padding:24px 50px;cursor:pointer}
+#aiuto{position:fixed;left:16px;bottom:12px;color:#8ea0bd;font-size:13px;z-index:5}
+body.render #aiuto,body.render #barra{display:none}
+body.render .slide,body.render li,body.render .browser,body.render .telefono,body.render .icona{transition:none!important}
+</style>
+</head>
+<body>
+<div id="palco"><div id="slides"></div><div id="sotto"></div><div id="piede"></div><div id="barra"></div></div>
+<div id="avvio"><button id="avvioBtn">▶ Avvia la presentazione con voce</button></div>
+<div id="aiuto">→ avanti · ← indietro · F schermo intero · A voce e sottotitoli · S sottotitoli</div>
+<script>
+const SLIDES = __SLIDES__;
+const DOM = "__DOMINIO__";
+const q = new URLSearchParams(location.search);
+const palco = document.getElementById('palco'), box = document.getElementById('slides'), sotto = document.getElementById('sotto');
+let i = 0, auto = q.has('auto'), conSottotitoli = true, audio = null;
+
+const media = s => {
+  if (s.icone_svg.length) return `<div class="icone">${s.icone_svg.map((svg, k) => `<div class="icona"><svg viewBox="0 0 24 24">${svg}</svg><p>${s.punti[k]}</p></div>`).join('')}</div>`;
+  if (!s.img) return '';
+  const tel = src => `<div class="telefono"><img src="img/${src}" alt=""></div>`;
+  const web = src => `<div class="browser"><div class="barra"><i></i><i></i><i></i><span>${DOM}</span></div><img src="img/${src}" alt=""></div>`;
+  if (s.img2) return `<div class="media doppia">${web(s.img)}${tel(s.img2)}</div>`;
+  return `<div class="media">${s.formato === 'telefono' ? tel(s.img) : web(s.img)}</div>`;
+};
+const html = s => {
+  const punti = s.icone_svg.length ? '' : `<ul>${s.punti.map(p => `<li>${p}</li>`).join('')}</ul>`;
+  if (s.tipo === 'copertina') return `<section class="slide copertina"><div><img class="logo" src="../icons/icon-512x512.png" alt="SLA"><h1>${s.titolo}</h1><h2>${s.sottotitolo}</h2><span class="evento">CONGRESSO NAZIONALE · ${DOM.toUpperCase()}</span></div></section>`;
+  if (s.tipo === 'chiusura') return `<section class="slide chiusura"><div><h1>${s.titolo}</h1><h2>${s.sottotitolo}</h2>${punti}</div><div class="qr"><img src="img/qr.png" alt="QR"><b>${DOM}</b></div></section>`;
+  const richiamo = s.richiamo ? `<p class="richiamo">${s.richiamo}</p>` : '';
+  return `<section class="slide"><div><p class="num">${String(s.n).padStart(2, '0')} / ${SLIDES.length}</p><h1>${s.titolo}</h1><h2>${s.sottotitolo}</h2>${punti}${richiamo}</div>${media(s)}</section>`;
+};
+box.innerHTML = SLIDES.map(html).join('');
+const el = [...box.children];
+
+function scala() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); palco.style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', scala); scala();
+
+function sottotitolo(testo) { sotto.textContent = testo || ''; sotto.style.display = testo && conSottotitoli ? 'block' : 'none'; }
+
+function vai(n) {
+  i = Math.max(0, Math.min(SLIDES.length - 1, n));
+  el.forEach((e, k) => e.classList.toggle('attiva', k === i));
+  document.getElementById('barra').style.width = `${(i + 1) / SLIDES.length * 100}%`;
+  document.getElementById('piede').textContent = SLIDES[i].tipo ? '' : `Portale SLA · ${DOM}`;
+  if (audio) { audio.pause(); audio = null; }
+  sottotitolo('');
+  if (auto) parla();
+}
+
+function parla() {
+  const s = SLIDES[i];
+  const pesi = s.frasi.map(f => f.length), tot = pesi.reduce((a, b) => a + b, 0);
+  audio = new Audio(s.audio);
+  audio.ontimeupdate = () => {
+    const t = audio.currentTime / (audio.duration || 1) * tot;
+    let acc = 0, k = 0;
+    while (k < pesi.length - 1 && acc + pesi[k] < t) acc += pesi[k++];
+    sottotitolo(s.frasi[k]);
+  };
+  audio.onended = () => { sottotitolo(''); if (i < SLIDES.length - 1) setTimeout(() => vai(i + 1), 900); };
+  audio.play().catch(() => { document.getElementById('avvio').style.display = 'flex'; });
+}
+
+document.getElementById('avvioBtn').onclick = () => { document.getElementById('avvio').style.display = 'none'; auto = true; vai(i); };
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowright', ' ', 'pagedown', 'enter'].includes(k)) { e.preventDefault(); vai(i + 1); }
+  else if (['arrowleft', 'pageup', 'backspace'].includes(k)) { e.preventDefault(); vai(i - 1); }
+  else if (k === 'home') vai(0);
+  else if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (k === 'a') { auto = !auto; vai(i); }
+  else if (k === 's') { conSottotitoli = !conSottotitoli; sottotitolo(sotto.textContent); }
+});
+palco.addEventListener('click', e => { if (!auto) vai(e.clientX > innerWidth / 3 ? i + 1 : i - 1); });
+
+if (q.has('render')) {
+  document.body.classList.add('render');
+  i = +q.get('render');
+  el.forEach((e, k) => e.classList.toggle('attiva', k === i));
+  document.getElementById('piede').textContent = SLIDES[i].tipo ? '' : `Portale SLA · ${DOM}`;
+  sottotitolo(q.has('frase') ? SLIDES[i].frasi[+q.get('frase')] : '');
+} else if (auto) { auto = false; vai(0); document.getElementById('avvio').style.display = 'flex'; }
+else vai(0);
+</script>
+</body>
+</html>
