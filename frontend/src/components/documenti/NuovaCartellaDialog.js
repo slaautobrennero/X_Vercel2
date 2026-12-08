@@ -49,8 +49,8 @@ export const NuovaCartellaDialog = ({ user, sede, onClose, onCreated }) => {
                 <option value="nazionale">Solo Sede Nazionale</option>
               </select>
             </div>
-          ) : sede && (
-            <p className="text-sm text-gray-600" data-testid="nuova-cartella-sede">La cartella sarà creata per <b>{sede.nome}</b>.</p>
+          ) : (
+            <p className="text-sm text-gray-600" data-testid="nuova-cartella-sede">La cartella sarà creata per <b>{sede ? sede.nome : 'la tua concessionaria'}</b>.</p>
           )}
           {errore && <p className="text-sm text-red-600" data-testid="nuova-cartella-error">{errore}</p>}
         </div>

@@ -1,0 +1,23 @@
+{
+  "summary": "Frontend E2E (Playwright, desktop 1920x1080) of per-concessionaria Documenti folders + SuperAdmin codice edit in Impostazioni. All 10 requested features pass for SuperAdmin, Admin A22 (giulia.neri), Iscritto A22 (anna.gallo), Segretario Nazionale (franco.esposito).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Documenti - Nuova cartella dialog (Admin di sede senza dropdown)", "issues": ["Nice-to-have: the dialog does not say which concessionaria the folder is created for (nuova-cartella-sede is shown only for SuperAdmin/Nazionale users, because sede is undefined when vedeTutte=false). It could show the admin's own sede name for consistency."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "DocumentiPage: if GET /api/sedi fails for vedeTutte users, sedeSel stays null and fetchCartelle returns early, so loading never becomes false (infinite spinner). Add a .catch that calls setLoading(false) and shows a toast.",
+    "Minor: rename/toggle/delete errors come back as toasts, which is fine. The window.prompt/confirm usage works but does not match the shadcn dialogs used elsewhere."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100%"},
+  "seed_data_creation": "Created TEST_SA_A22 (SuperAdmin, A22) and TEST_GIULIA (admin A22) folders; both renamed and deleted through the UI. ASPI codice changed to TSTX9 and restored to ASPI. DB verified: 0 TEST_ folders, codici A22/NAZ/ASPI/AVV intact. Demo data untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Sedi ids: A22 69d16c104c9ad3f20753f10b, NAZ 6af04332d7bafbbd8ace2321, ASPI 6af04332d7bafbbd8ace2322, AVV 6af04332d7bafbbd8ace2323. Folders: Modulistica (common) 6adf2f8cb378b543a7a1720a; A22: Contratti e accordi 6af0433aa296a9fca25d713f, Verbali RSA, Moduli. Login rate limit is 10/min; this run used 5 logins. Handle prompts by listening to page.on('dialog') and calling d.accept(value)."
+}
