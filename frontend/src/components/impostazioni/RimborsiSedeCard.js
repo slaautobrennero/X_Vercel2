@@ -6,11 +6,11 @@ import { Campo, inputCls } from '../SedeEmailConfig';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export const RimborsiSedeCard = ({ sede, onSalvato }) => {
+export const RimborsiSedeCard = ({ sede, isSuper, onSalvato }) => {
   const [f, setF] = useState({});
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    setF({ nome: sede.nome, indirizzo: sede.indirizzo || '', tariffa_km: sede.tariffa_km ?? 0.35, rimborso_pasti: sede.rimborso_pasti ?? 15, rimborso_autostrada: !!sede.rimborso_autostrada });
+    setF({ nome: sede.nome, codice: sede.codice || '', indirizzo: sede.indirizzo || '', tariffa_km: sede.tariffa_km ?? 0.35, rimborso_pasti: sede.rimborso_pasti ?? 15, rimborso_autostrada: !!sede.rimborso_autostrada });
   }, [sede]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
@@ -18,7 +18,8 @@ export const RimborsiSedeCard = ({ sede, onSalvato }) => {
     e.preventDefault();
     setBusy(true);
     try {
-      await axios.put(`${API}/sedi/${sede.id}`, { ...f, tariffa_km: Number(f.tariffa_km) || 0, rimborso_pasti: Number(f.rimborso_pasti) || 0 });
+      const { codice, ...resto } = f;
+      await axios.put(`${API}/sedi/${sede.id}`, { ...resto, ...(isSuper ? { codice } : {}), tariffa_km: Number(f.tariffa_km) || 0, rimborso_pasti: Number(f.rimborso_pasti) || 0 });
       toast.success('Impostazioni salvate');
       onSalvato?.();
     } catch (err) { toast.error(err.response?.data?.detail || 'Errore durante il salvataggio'); } finally { setBusy(false); }
@@ -29,6 +30,9 @@ export const RimborsiSedeCard = ({ sede, onSalvato }) => {
       <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900"><Receipt size={18} /> Dati e tariffe rimborsi</h2>
       <div className="grid sm:grid-cols-2 gap-3">
         <Campo label="Nome concessionaria"><input required value={f.nome || ''} onChange={set('nome')} className={inputCls} data-testid="sede-nome-input" /></Campo>
+        <Campo label={isSuper ? 'Codice (es. A22)' : 'Codice'}>
+          <input required value={f.codice || ''} onChange={set('codice')} disabled={!isSuper} className={`${inputCls} uppercase disabled:bg-gray-50 disabled:text-gray-500`} data-testid="sede-codice-input" />
+        </Campo>
         <Campo label="Indirizzo"><input value={f.indirizzo || ''} onChange={set('indirizzo')} className={inputCls} data-testid="sede-indirizzo-input" /></Campo>
         <Campo label="Tariffa al km (€)"><input type="number" step="0.01" min="0" value={f.tariffa_km ?? ''} onChange={set('tariffa_km')} className={inputCls} data-testid="sede-tariffa-input" /></Campo>
         <Campo label="Rimborso pasti massimo (€)"><input type="number" step="0.01" min="0" value={f.rimborso_pasti ?? ''} onChange={set('rimborso_pasti')} className={inputCls} data-testid="sede-pasti-input" /></Campo>

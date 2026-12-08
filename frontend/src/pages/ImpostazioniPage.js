@@ -43,7 +43,7 @@ const SedeImpostazioni = ({ sedeId, isSuper }) => {
           <TabsTrigger value="invii" data-testid="tab-invii">Invii automatici</TabsTrigger>
         </TabsList>
         <TabsContent value="rimborsi" className="space-y-6 mt-4">
-          <RimborsiSedeCard sede={sede} onSalvato={carica} />
+          <RimborsiSedeCard sede={sede} isSuper={isSuper} onSalvato={carica} />
           <MotiviSedeCard sedeId={sede.id} isSuper={isSuper} />
         </TabsContent>
         <TabsContent value="email" className="mt-4"><SedeEmailConfig sedeId={sede.id} emailContatto={sede.email_contatto} onSalvato={carica} /></TabsContent>

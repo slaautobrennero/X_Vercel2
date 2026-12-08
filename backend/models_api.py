@@ -102,6 +102,7 @@ class SedeEmailContatto(BaseModel):
 
 class SedeUpdate(BaseModel):
     nome: Optional[str] = None
+    codice: Optional[str] = None  # solo SuperAdmin
     indirizzo: Optional[str] = None
     tariffa_km: Optional[float] = None
     rimborso_pasti: Optional[float] = None

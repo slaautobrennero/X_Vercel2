@@ -16,6 +16,8 @@ const guidaSuperAdmin = {
       passi: [
         { t: 'Crea una concessionaria', d: 'In Impostazioni premi "Nuova concessionaria" e inserisci Nome, Codice (es. A22, CAV, ASPI) e tariffe.', btn: 'Nuova concessionaria' },
         { t: 'Rimborsi, email, invii', d: 'Dentro la concessionaria trovi le schede Rimborsi (tariffe e motivi), Email (come invia le email) e Invii automatici (quali cartelle mandano email). Puoi correggerle se l\'Admin locale non è pratico.' },
+        { t: 'Cartelle dei documenti', d: 'In Documenti scegli la concessionaria dal menu: vedi solo le sue cartelle e puoi crearne, rinominarle, caricare ed eliminare file. Scegliendo il Nazionale vedi le sue cartelle e quelle comuni a tutti.', btn: 'Documenti' },
+        { t: 'Codice della concessionaria', d: 'In Impostazioni → Rimborsi puoi cambiare nome e codice (es. A22). Il codice deve essere diverso da quello delle altre concessionarie.' },
         { t: 'Sede Nazionale', d: 'Con "Rendi Nazionale" scegli la sede che avrà visione in sola lettura su tutte le altre. Ce n\'è sempre una sola.', btn: 'Rendi Nazionale' },
       ],
     },

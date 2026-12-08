@@ -9,6 +9,6 @@
  * Visibile in basso a destra in ogni pagina (componente VersionBadge).
  * Letto anche dal backend tramite GET /api/version per verifica incrociata.
  */
-export const APP_VERSION = '0.14.8-beta';
+export const APP_VERSION = '0.14.9-beta';
 export const BUILD_DATE = '2026-06-20';
-export const RELEASE_NAME = 'Installa app e presentazione';
+export const RELEASE_NAME = 'Cartelle per concessionaria';

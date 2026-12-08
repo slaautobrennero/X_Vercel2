@@ -1,7 +1,7 @@
 import React from 'react';
-import { Folder, FolderLock, Eye, EyeOff, Trash2, Globe } from 'lucide-react';
+import { Folder, FolderLock, Eye, EyeOff, Trash2, Globe, Pencil } from 'lucide-react';
 
-export const CartellaCard = ({ cartella, onOpen, onToggle, onDelete }) => {
+export const CartellaCard = ({ cartella, onOpen, onToggle, onRename, onDelete }) => {
   const Icona = cartella.visibile ? Folder : FolderLock;
   const piena = cartella.num_documenti > 0;
   return (
@@ -23,6 +23,9 @@ export const CartellaCard = ({ cartella, onOpen, onToggle, onDelete }) => {
         <div className="flex items-center gap-1 mt-3 pt-3 border-t border-gray-100">
           <button onClick={() => onToggle(cartella)} className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs text-gray-700 hover:bg-gray-100 rounded-md transition-colors" data-testid={`toggle-cartella-${cartella.id}`}>
             {cartella.visibile ? <><EyeOff size={14} /> Rendi riservata</> : <><Eye size={14} /> Rendi visibile</>}
+          </button>
+          <button onClick={() => onRename(cartella)} title="Rinomina cartella" className="p-1.5 text-gray-400 hover:text-[#1E4D8C] hover:bg-blue-50 rounded-md transition-colors" data-testid={`rename-cartella-${cartella.id}`}>
+            <Pencil size={15} />
           </button>
           <button onClick={() => onDelete(cartella)} disabled={piena} title={piena ? 'Elimina prima i documenti contenuti' : 'Elimina cartella'}
             className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gray-400" data-testid={`delete-cartella-${cartella.id}`}>

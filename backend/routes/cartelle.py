@@ -86,11 +86,19 @@ async def cartelle_nascoste_per(user: dict) -> list:
     return nascoste
 
 
+class RinominaCartella(BaseModel):
+    nome: str = Field(min_length=1, max_length=60)
+
+
 @router.get("/cartelle")
-async def lista_cartelle(request: Request):
+async def lista_cartelle(request: Request, sede_id: Optional[str] = None):
+    """Con `sede_id`: solo le cartelle di quella concessionaria (per il Nazionale anche quelle comuni)."""
     user = await get_current_user(request)
+    query = {}
+    if sede_id:
+        query = {"sede_id": {"$in": [sede_id, None]}} if sede_id == await get_sede_nazionale_id() else {"sede_id": sede_id}
     risultato = []
-    async for c in db.cartelle.find({}).sort("nome", 1):
+    async for c in db.cartelle.find(query).sort("nome", 1):
         if not await puo_vedere(user, c):
             continue
         cid = str(c["_id"])
@@ -149,6 +157,21 @@ async def cambia_visibilita(cartella_id: str, payload: VisibilitaUpdate, request
                      old_value="visibile" if cartella.get("visibile", True) else "riservata",
                      new_value="visibile" if payload.visibile else "riservata")
     return {"message": "Visibilità aggiornata"}
+
+
+@router.put("/cartelle/{cartella_id}")
+async def rinomina_cartella(cartella_id: str, payload: RinominaCartella, request: Request):
+    user = await get_current_user(request)
+    cartella = await get_cartella(cartella_id)
+    if not await puo_gestire(user, cartella):
+        raise HTTPException(status_code=403, detail="Non autorizzato")
+    nome = payload.nome.strip()
+    if await db.cartelle.find_one({"nome": nome, "sede_id": cartella.get("sede_id"), "_id": {"$ne": cartella["_id"]}}):
+        raise HTTPException(status_code=400, detail="Esiste già una cartella con questo nome")
+    await db.cartelle.update_one({"_id": cartella["_id"]}, {"$set": {"nome": nome}})
+    await _log_audit(actor=user, action="cartella.rinomina", target_type="cartella", target_id=cartella_id,
+                     target_label=nome, sede_id=cartella.get("sede_id"), old_value=cartella["nome"], new_value=nome)
+    return {"message": "Cartella rinominata", "nome": nome}
 
 
 @router.put("/cartelle/{cartella_id}/invio-email")

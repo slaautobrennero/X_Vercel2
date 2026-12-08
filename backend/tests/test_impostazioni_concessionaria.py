@@ -24,8 +24,8 @@ def _login(email, password=PWD):
 @pytest.fixture(scope="module")
 def env():
     db = mongo_db()
-    sA = str(db.sedi.insert_one({"nome": f"TEST_SedeA_{TAG}", "codice": f"TA{TAG}", "tariffa_km": 0.3, "rimborso_pasti": 10, "rimborso_autostrada": True}).inserted_id)
-    sB = str(db.sedi.insert_one({"nome": f"TEST_SedeB_{TAG}", "codice": f"TB{TAG}", "tariffa_km": 0.4, "rimborso_pasti": 12, "rimborso_autostrada": False}).inserted_id)
+    sA = str(db.sedi.insert_one({"nome": f"TEST_SedeA_{TAG}", "codice": f"TA{TAG}".upper(), "tariffa_km": 0.3, "rimborso_pasti": 10, "rimborso_autostrada": True}).inserted_id)
+    sB = str(db.sedi.insert_one({"nome": f"TEST_SedeB_{TAG}", "codice": f"TB{TAG}".upper(), "tariffa_km": 0.4, "rimborso_pasti": 12, "rimborso_autostrada": False}).inserted_id)
     utenti = {}
     for chiave, ruolo, sede, extra in [("admA", "admin", sA, {}), ("delA", "delegato", sA, {}), ("isA", "iscritto", sA, {"email_documenti": False}), ("admB", "admin", sB, {})]:
         email = f"test_{chiave.lower()}_{TAG}@example.com"
@@ -113,3 +113,25 @@ def test_destinatari_email_documento(env):
     assert not email & {env["u"]["isA"], env["u"]["admA"], env["u"]["admB"]}
     tutte = {u["email"] for u in db.users.find(filtro_destinatari("tutte", None, None, str(autore["_id"])))}
     assert env["u"]["admB"] in tutte and env["u"]["isA"] not in tutte
+
+
+def test_codice_modificabile_solo_superadmin(env):
+    assert _login(env["u"]["admA"]).put(f"{API}/sedi/{env['sA']}", json={"codice": "ZZ1"}).status_code == 403
+    codice_b = env["db"].sedi.find_one({"_id": ObjectId(env["sB"])})["codice"]
+    assert env["sa"].put(f"{API}/sedi/{env['sA']}", json={"codice": codice_b}).status_code == 400
+    r = env["sa"].put(f"{API}/sedi/{env['sA']}", json={"codice": f" ta{TAG}x "})
+    assert r.status_code == 200
+    assert env["db"].sedi.find_one({"_id": ObjectId(env["sA"])})["codice"] == f"TA{TAG}X".upper()
+
+
+def test_cartelle_filtrate_per_sede_e_rinomina(env):
+    sB = _login(env["u"]["admB"])
+    r = sB.post(f"{API}/cartelle", json={"nome": f"TEST_B_{TAG}"})
+    assert r.status_code == 200
+    cid_b = r.json()["id"]
+    lista_a = [c["id"] for c in env["sa"].get(f"{API}/cartelle", params={"sede_id": env["sA"]}).json()]
+    lista_b = [c["id"] for c in env["sa"].get(f"{API}/cartelle", params={"sede_id": env["sB"]}).json()]
+    assert env["cid"] in lista_a and cid_b not in lista_a and cid_b in lista_b
+    assert _login(env["u"]["admA"]).put(f"{API}/cartelle/{cid_b}", json={"nome": "X"}).status_code == 403
+    assert env["sa"].put(f"{API}/cartelle/{cid_b}", json={"nome": f"TEST_B2_{TAG}"}).status_code == 200
+    assert sB.put(f"{API}/cartelle/{cid_b}", json={"nome": f"TEST_B3_{TAG}"}).status_code == 200

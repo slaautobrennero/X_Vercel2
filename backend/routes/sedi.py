@@ -118,6 +118,14 @@ async def update_sede(sede_id: str, sede_data: SedeUpdate, request: Request):
             raise HTTPException(status_code=403, detail="Serve ruolo admin per questa sede")
 
     update_data = {k: v for k, v in sede_data.model_dump().items() if v is not None}
+    if "codice" in update_data:
+        if not user_has_role(user, "superadmin"):
+            raise HTTPException(status_code=403, detail="Solo il SuperAdmin può cambiare il codice")
+        update_data["codice"] = update_data["codice"].strip().upper()
+        if not update_data["codice"]:
+            raise HTTPException(status_code=400, detail="Il codice non può essere vuoto")
+        if await db.sedi.find_one({"codice": update_data["codice"], "_id": {"$ne": ObjectId(sede_id)}}):
+            raise HTTPException(status_code=400, detail="Codice già usato da un'altra concessionaria")
     if not update_data:
         raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
 

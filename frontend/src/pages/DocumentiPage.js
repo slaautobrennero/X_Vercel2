@@ -3,10 +3,11 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { FileText, FolderPlus, Download, Trash2, Upload, FolderOpen, Globe, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { formatDateTime, hasAnyRole } from '../lib/utils';
+import { formatDateTime, hasAnyRole, hasRole } from '../lib/utils';
 import { CartellaCard } from '../components/documenti/CartellaCard';
 import { NuovaCartellaDialog } from '../components/documenti/NuovaCartellaDialog';
 import { CaricaDocumentoDialog } from '../components/documenti/CaricaDocumentoDialog';
+import { SelettoreSede, ordinaSedi } from '../components/documenti/SelettoreSede';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -51,12 +52,27 @@ export default function DocumentiPage() {
   const [showUpload, setShowUpload] = useState(false);
   const [showNuovaCartella, setShowNuovaCartella] = useState(false);
 
-  const canCreateFolder = hasAnyRole(user, ['admin', 'superadmin']);
+  const isSuper = hasRole(user, 'superadmin');
+  const vedeTutte = isSuper || (!!user?.is_nazionale_member && hasAnyRole(user, ['admin', 'segretario']));
+  const [sedi, setSedi] = useState([]);
+  const [sedeSel, setSedeSel] = useState(null);
+  const sedeScelta = sedi.find((s) => s.id === sedeSel);
+  const canCreateFolder = isSuper || (hasRole(user, 'admin') && (!vedeTutte || sedeSel === user?.sede_id));
   const canUpload = !!aperta?.caricabile;
 
+  useEffect(() => {
+    if (!vedeTutte) return;
+    axios.get(`${API}/sedi`).then((r) => {
+      const lista = ordinaSedi(r.data);
+      setSedi(lista);
+      setSedeSel((lista.find((s) => s.is_nazionale) || lista.find((s) => s.id === user?.sede_id) || lista[0])?.id || null);
+    });
+  }, [vedeTutte, user?.sede_id]);
+
   const fetchCartelle = async () => {
+    if (vedeTutte && !sedeSel) return;
     try {
-      const res = await axios.get(`${API}/cartelle`);
+      const res = await axios.get(`${API}/cartelle`, { params: vedeTutte ? { sede_id: sedeSel } : {} });
       setCartelle(res.data);
       setAperta((prev) => (prev ? res.data.find((c) => c.id === prev.id) || null : null));
     } catch (error) {
@@ -75,7 +91,7 @@ export default function DocumentiPage() {
     }
   };
 
-  useEffect(() => { fetchCartelle(); }, []);
+  useEffect(() => { setAperta(null); fetchCartelle(); }, [sedeSel]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (aperta) fetchDocumenti(aperta); }, [aperta?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = () => { fetchCartelle(); if (aperta) fetchDocumenti(aperta); };
@@ -94,6 +110,11 @@ export default function DocumentiPage() {
     () => axios.put(`${API}/cartelle/${c.id}/visibilita`, { visibile: !c.visibile }),
     c.visibile ? 'Cartella riservata agli Admin' : 'Cartella visibile a tutti',
   );
+
+  const rinominaCartella = (c) => {
+    const nome = window.prompt('Nuovo nome della cartella', c.nome);
+    if (nome && nome.trim() && nome.trim() !== c.nome) azione(() => axios.put(`${API}/cartelle/${c.id}`, { nome: nome.trim() }), 'Cartella rinominata');
+  };
 
   const eliminaCartella = (c) => {
     if (window.confirm(`Eliminare la cartella "${c.nome}"?`)) azione(() => axios.delete(`${API}/cartelle/${c.id}`), 'Cartella eliminata');
@@ -147,6 +168,8 @@ export default function DocumentiPage() {
         </div>
       </div>
 
+      {vedeTutte && sedi.length > 0 && !aperta && <SelettoreSede sedi={sedi} valore={sedeSel} onChange={setSedeSel} />}
+
       {!aperta && cartelle.length === 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-12 text-center" data-testid="nessuna-cartella">
           <FolderOpen size={48} className="mx-auto text-gray-300 mb-4" />
@@ -156,14 +179,14 @@ export default function DocumentiPage() {
 
       {!aperta && cartelle.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="cartelle-grid">
-          {cartelle.map((c) => <CartellaCard key={c.id} cartella={c} onOpen={setAperta} onToggle={toggleCartella} onDelete={eliminaCartella} />)}
+          {cartelle.map((c) => <CartellaCard key={c.id} cartella={c} onOpen={setAperta} onToggle={toggleCartella} onRename={rinominaCartella} onDelete={eliminaCartella} />)}
         </div>
       )}
 
       {aperta && (
         <div className="space-y-4">
           <button onClick={() => { setAperta(null); setDocumenti([]); }} className="flex items-center gap-2 text-sm text-[#1E4D8C] hover:underline" data-testid="torna-cartelle-btn">
-            <ArrowLeft size={16} /> Tutte le cartelle <span className="text-gray-400">/</span> <span className="font-semibold text-gray-900">{aperta.nome}</span>
+            <ArrowLeft size={16} /> {vedeTutte && sedeScelta ? sedeScelta.nome : 'Tutte le cartelle'} <span className="text-gray-400">/</span> <span className="font-semibold text-gray-900">{aperta.nome}</span>
           </button>
           {documenti.length === 0 ? (
             <div className="bg-white border border-gray-200 rounded-lg p-12 text-center" data-testid="cartella-vuota">
@@ -179,7 +202,7 @@ export default function DocumentiPage() {
       )}
 
       {showNuovaCartella && (
-        <NuovaCartellaDialog user={user} onClose={() => setShowNuovaCartella(false)}
+        <NuovaCartellaDialog user={user} sede={sedeScelta} onClose={() => setShowNuovaCartella(false)}
           onCreated={() => { setShowNuovaCartella(false); toast.success('Cartella creata'); fetchCartelle(); }} />
       )}
       {showUpload && aperta && (
